@@ -2,7 +2,7 @@
 
 Código del trabajo de titulación de la Maestría en Ciencia de Datos e Inteligencia Artificial de la Universidad Internacional del Ecuador (UIDE), tema 42 del catálogo.
 
-- **Autores:** Bayron Rafael Urgiles Andrade (parte técnica: descarga, limpieza, modelos y análisis), Santiago Calle y Andrés Canchigña.
+- **Autores:** Bayron Rafael Urgiles Andrade, Santiago Calle y Andrés Canchigña.
 - **Tutora:** Mgtr. María del Carmen Salazar Torres.
 - **Unidad de análisis:** el proceso de contratación individual. No se estudian redes ni colusión entre empresas.
 
