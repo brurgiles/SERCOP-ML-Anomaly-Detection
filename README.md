@@ -18,12 +18,12 @@ Código del trabajo de titulación de la Maestría en Ciencia de Datos e Intelig
 - **Tablas proceso por proceso de las corridas** (`explicacion_por_proceso.csv` y los `*_inyecciones.csv` de las inyecciones sintéticas). Quedan en la computadora de trabajo; aquí solo van los registros y las tablas agregadas.
 - **La lista de procesos priorizados, la clave de la muestra de H3 y las hojas de los revisores.** Un proceso priorizado es un candidato a revisión, no una irregularidad comprobada; publicar la lista proceso por proceso podría leerse como una acusación. Están a disposición del tribunal.
 
-Fuera de esos cambios, el código es el que se ejecutó. Los registros, el preregistro y las enmiendas son copias exactas, byte por byte, y sus huellas coinciden con las de la tabla de abajo; la única excepción es `especificacion_indicadores.json`, por el marcador que reemplaza un RUC. Las rutas apuntan a `C:\SERCOP_FINAL\`, la carpeta de trabajo original, y la estructura de este repositorio la reproduce.
+Fuera de esos cambios, el código es el que se ejecutó; en `plan_A/celda_manifiesto_fuentes_externas.py` se cambió además la ruta de la carpeta Descargas de la computadora de trabajo por `C:\Users\<usuario>\Downloads`. Los registros, el preregistro y las enmiendas son copias exactas, byte por byte, y sus huellas coinciden con las de la tabla de abajo. Hay dos excepciones: `especificacion_indicadores.json`, por el marcador que reemplaza un RUC, y `plan_A/documentacion/manifiesto_fuentes_externas_2026-11-24_1557.csv`, donde se cambió la misma ruta de Descargas (huella del archivo original: `85dabe07cc9ea832`; las huellas de las fuentes que lista no cambian). Las rutas apuntan a `C:\SERCOP_FINAL\`, la carpeta de trabajo original, y la estructura de este repositorio la reproduce.
 
 ## Datos
 
 - **Fuente principal:** portal de datos abiertos del SERCOP, <https://datosabiertos.compraspublicas.gob.ec>, estándar Open Contracting Data Standard (OCDS), años 2015 a 2026, descargados el 5 de septiembre de 2026 (12 archivos JSON, unos 19 GB, 2.785.355 procesos).
-- **Fuentes de apoyo:** catastro de RUC del SRI, directorio de compañías de la Superintendencia de Compañías y catastro del SRI de contribuyentes por transacciones inexistentes (este último solo para validación externa, nunca como variable).
+- **Fuentes de apoyo:** catastro de RUC del SRI, directorio de compañías de la Superintendencia de Compañías y catastro del SRI de contribuyentes por transacciones inexistentes (este último solo para validación externa, nunca como variable). Los archivos exactos, con tamaño, fecha y huella SHA-256, están en `plan_A/documentacion/manifiesto_fuentes_externas_2026-11-24_1557.csv`.
 - **Base de modelado:** 446.677 procesos sin catálogo electrónico, con RUC del proveedor y monto positivo (54.012,3 millones de USD). Se puntúan 395.760 procesos iniciados desde 2016. La partición del universo y las huellas de cada archivo están en `plan_A/documentacion/manifiesto_2026-10-25.csv`.
 
 ## Orden de ejecución
@@ -47,10 +47,27 @@ El trabajo tuvo dos etapas. La etapa 1 (cuadernos 3 a 13) analizaba proveedores 
 | 23 | `plan_A/cuaderno23_explicacion.ipynb` | Explicación de la lista: Shapley de Isolation Forest y error por variable del autoencoder. Antes de explicar reajusta los 13 grupos con la semilla congelada y se detiene si no reproduce la lista |
 | Aux. | `02_codigo/aux_capitulo1_e_inventario.ipynb` | Tablas del capítulo 1, manifiesto e inventario |
 | Aux. | `plan_A/celda_E4.py` y `plan_A/celda_mediana.py` | Celdas de solo lectura que se pegan en un cuaderno: E4 (amontonamiento bajo los techos oficiales; es la celda de `cuaderno20_exploratorios.ipynb`) y la mediana de licitación frente a cotización (capítulo 1) |
+| Verif. | Doce celdas `plan_A/celda_*.py` del 24 de noviembre | Comprobaciones pedidas en la revisión de la tesis: adjudicaciones, origen del precio unitario y campo de precio de la subasta, fuentes externas y catastro de inexistentes, y Tabla 1. Se detallan en la sección siguiente |
 
 No se usa "Ejecutar todo": cada cuaderno se corre celda por celda, en el orden de la tabla. En el cuaderno 20, M8 reproduce la semilla 1 de H1 y solo si coincide se sigue con el resto; en el 23, la celda E7 hace lo mismo con la lista congelada.
 
 Tiempos de referencia en la computadora de trabajo (16 núcleos, 32 GB): H1 completo, 347 minutos; control del motor, unos 2 minutos por semilla; E1, unas 2 h 45 min; E2, unas 3,5 horas; cuaderno 23, 59 minutos. Las corridas largas guardan tras cada semilla y se reanudan. No hay que dejar que el equipo se suspenda.
+
+### Celdas de verificación del 24 de noviembre de 2026
+
+Se escribieron para responder preguntas de la revisión de la tesis y se corrieron el 24 de noviembre de 2026 en la computadora de trabajo, cada una pegada en una celda nueva y corrida sola. Lo que se publica es el código que se pegó. Ninguna cambia la corrida congelada ni los resultados registrados. Todas son de solo lectura salvo dos: `celda_fuente_precio.py` escribe una tabla por año en `03_resultados/_verif_fuente_precio/` (proceso por proceso, no se publica) y `celda_manifiesto_fuentes_externas.py` escribe el manifiesto de fuentes externas. `celda_tabla1_oferente.py` y `celda_licitacion_servicios.py` comprueban antes la huella de la base de modelado (`adb1768ebd2dd83a`).
+
+| Archivo (hora de la corrida) | Qué responde | Resultado | En la tesis |
+| --- | --- | --- | --- |
+| `celda_q5_adjudicaciones.py` (13:50) | Por qué las categorías de `monto_final` en los procesos con varias adjudicaciones suman 4.271 y no 4.251 | 20 procesos caen en dos categorías: 19 con adjudicaciones de igual monto y 1 que es la suma y también la mayor o la menor | 3.1.4 |
+| `celda_precio_unitario.py` (14:14) | Si el precio unitario del indicador es el referencial del pliego o el adjudicado | En procesos de un solo ítem, precio por cantidad coincide solo con el referencial en 19,0 %, solo con el adjudicado en 0,0 % y con los dos en 81,0 % | 3.1.6 |
+| `celda_fuente_precio.py` (hacia las 14:30) | De qué lista del OCDS sale cada precio | El precio reconstruido es igual al del indicador en los 446.677 procesos y sale de `tender.items` en el 99,91 % | 3.1.6 |
+| `celda_subasta_final.py`, `celda_subasta_cantidades.py` y `celda_subasta_valor_total.py` (14:33 a 14:37) | Qué guarda el campo de precio unitario en la subasta inversa | El valor referencial total del ítem: en las subastas de un ítem con cantidad mayor que 1, lo adjudicado concuerda con ese valor en el 96,4 % y con precio por cantidad en el 0,0 % | 1.4.2 y 3.1.6 |
+| `celda_sensibilidad_precio_subasta.py` (14:53) | Cuánto cambia el indicador de precio de la subasta si se usa el precio por unidad (exploratorio, posterior al preregistro) | Correlación de percentiles de 0,54; Jaccard de 0,352 en el 5 % superior y de 0,323 en el 1 % | 4.8.1 |
+| `celda_manifiesto_fuentes_externas.py` (15:57) | Archivos exactos del SRI y de la Superintendencia, con huellas y conteos | `plan_A/documentacion/manifiesto_fuentes_externas_2026-11-24_1557.csv` | Apéndice B |
+| `celda_cierre_fuentes.py` y `celda_contribuyente_16.py` (15:57 a 16:09) | Lectura completa del catastro de transacciones inexistentes, regla de la matriz del RUC y filas del directorio | 1.112 contribuyentes en el catastro y 16 con procesos (175 en el universo, 113 en la base); el contribuyente 16 se había perdido por un registro con un salto de línea dentro de un campo. 26 RUC sin fila de matriz: 2 proveedores de la base y 31 procesos sin antigüedad | 3.1.5 y 4.4 |
+| `celda_tabla1_oferente.py` (20:54) | Tabla 1: oferente único, medianas y proveedores y entidades distintos | Reproduce la tabla en todas sus celdas; 62.613 proveedores y 3.774 entidades en la base | Tabla 1 |
+| `celda_licitacion_servicios.py` (21:07) | Por qué la mediana de la licitación de servicios es baja y cae de 2015 a 2019 | 5.998 de las 7.485 licitaciones de servicios anteriores a la reforma son licitaciones de seguros (mediana 28.746,6 USD); la caída es un cambio de composición | Tabla 1 (nota) |
 
 ## Dónde está cada parte del método
 
@@ -71,6 +88,9 @@ Tiempos de referencia en la computadora de trabajo (16 núcleos, 32 GB): H1 comp
 | Estabilidad de la lista con 20 semillas | `modelos/20261016_1207_h1final/estabilidad_20_semillas.csv` (celda 9 de `plan_A/16_modelos_v3.ipynb`) |
 | Concordancia entre detectores, controles de cobertura y de monto, estabilidad con dos semillas | `modelos/20261016_1017_completo_normal_sup/` (`6a_concordancia.csv`, `7_estabilidad.csv`, `9_tablero.csv` y `registro_corrida.json`, celdas 6 y 7 de `plan_A/16_modelos_v3.ipynb`) |
 | Tablas del capítulo 1 y mediana por familia, período y objeto | `capitulo1/` (tablas A y B) y `capitulo1/mediana_20261123_160851/` (código en `plan_A/celda_mediana.py`) |
+| Tabla 1 (oferente único, medianas, proveedores y entidades; licitaciones de seguros) | `plan_A/celda_tabla1_oferente.py` y `plan_A/celda_licitacion_servicios.py` |
+| Origen del precio unitario y campo de precio de la subasta | `plan_A/celda_precio_unitario.py`, `plan_A/celda_fuente_precio.py` y las tres `plan_A/celda_subasta_*.py`; sensibilidad exploratoria en `plan_A/celda_sensibilidad_precio_subasta.py` |
+| Fuentes externas: archivos y huellas, catastro de transacciones inexistentes y matriz del RUC | `plan_A/documentacion/manifiesto_fuentes_externas_2026-11-24_1557.csv`, `plan_A/celda_manifiesto_fuentes_externas.py`, `plan_A/celda_cierre_fuentes.py` y `plan_A/celda_contribuyente_16.py` |
 
 ## Preregistro y enmiendas
 
@@ -133,4 +153,4 @@ Python 3.14.7, numpy 2.5.2, pandas 3.0.5, scikit-learn 1.9.0, DuckDB 1.5.5 y mat
 
 `sercop_documentado_2026-09-05.ipynb` es el primer cuaderno exploratorio que se subió a este repositorio el 5 de septiembre de 2026 (antes había tres copias idénticas). No forma parte de la cadena de resultados.
 
-Última actualización: 23 de noviembre de 2026 (cuadernos 20 y 23, registros de los análisis exploratorios y de la explicación de la lista, estabilidad, concordancia, tablas del capítulo 1 y mediana de licitación).
+Última actualización: 3 de diciembre de 2026 (celdas de verificación del 24 de noviembre y manifiesto de fuentes externas). La anterior, del 23 de noviembre, agregó los cuadernos 20 y 23, los registros de los análisis exploratorios y de la explicación de la lista, la estabilidad, la concordancia, las tablas del capítulo 1 y la mediana de licitación.
